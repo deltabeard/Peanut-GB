@@ -45,8 +45,9 @@ struct priv_t
 	uint16_t fb[LCD_HEIGHT][LCD_WIDTH];
 };
 
+#if defined(ENABLE_SOUND_MINIGB)
 static struct minigb_apu_ctx apu;
-
+#endif
 /**
  * Returns a byte from the ROM file at the given address.
  */
@@ -83,17 +84,27 @@ uint8_t gb_bootrom_read(struct gb_s *gb, const uint_fast16_t addr)
 
 uint8_t audio_read(uint16_t addr)
 {
+#if defined(ENABLE_SOUND_MINIGB)
 	return minigb_apu_audio_read(&apu, addr);
+#else
+    return 0;
+#endif
 }
 
 void audio_write(uint16_t addr, uint8_t val)
 {
+#if defined(ENABLE_SOUND_MINIGB)
 	minigb_apu_audio_write(&apu, addr, val);
+#else
+#endif
 }
 
 void audio_callback(void *ptr, uint8_t *data, int len)
 {
+#if defined(ENABLE_SOUND_MINIGB)
 	minigb_apu_audio_callback(&apu, (void *)data);
+#else
+#endif
 }
 
 void read_cart_ram_file(const char *save_file_name, uint8_t **dest,
